@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>K3s Workforce Attendance & Executive OT Analytics — Architecture Blueprint</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1800px;
+      height: 820px;
+      background: #0b1120;
+      color: #e2e8f0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      padding: 28px 34px;
+      overflow: hidden;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    .title { font-size: 26px; font-weight: 700; color: #f8fafc; letter-spacing: -0.3px; }
+    .subtitle { font-size: 14px; color: #94a3b8; margin-top: 4px; }
+    .badge-row { display: flex; gap: 10px; }
+    .badge {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #38bdf8;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.green { color: #34d399; border-color: #065f46; background: #064e3b44; }
+    .badge.amber { color: #fbbf24; border-color: #78350f; background: #78350f33; }
+    .grid {
+      display: grid;
+      grid-template-columns: 330px 1fr 370px;
+      gap: 22px;
+      height: 675px;
+    }
+    .col {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .col-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #38bdf8;
+      border-bottom: 1px solid #1f2937;
+      padding-bottom: 8px;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 13px 14px;
+    }
+    .card.accent-blue { border-left: 4px solid #38bdf8; }
+    .card.accent-green { border-left: 4px solid #10b981; }
+    .card.accent-purple { border-left: 4px solid #a78bfa; }
+    .card.accent-amber { border-left: 4px solid #f59e0b; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .card-name { font-size: 15px; font-weight: 700; color: #f1f5f9; }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #93c5fd;
+    }
+    .pill.green { background: #064e3b; color: #6ee7b7; }
+    .pill.amber { background: #78350f; color: #fcd34d; }
+    .card-body { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+      color: #7dd3fc;
+    }
+    .k3s-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .sub-box {
+      background: #0b1324;
+      border: 1px dashed #334155;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .sub-title { font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; }
+    .list { list-style: none; font-size: 12px; color: #cbd5e1; line-height: 1.65; }
+    .list li::before { content: "• "; color: #38bdf8; font-weight: bold; }
+    .flow-arrow {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+      padding: 2px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="title">K3s Workforce Attendance &amp; Executive OT Cost Analytics</div>
+      <div class="subtitle">Sanitized Reference Architecture • Two-Tier Python/ODBC Workloads • Hardened Non-Root K3s Pods • GitOps Reconciled</div>
+    </div>
+    <div class="badge-row">
+      <div class="badge">RFC 5737: 192.0.2.0/24</div>
+      <div class="badge green">UID 10001 • ReadOnly RootFS</div>
+      <div class="badge amber">Cycle: 26–25 Asia/Bangkok</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Column 1: Users & GitOps -->
+    <div class="col">
+      <div class="col-title">1. Consumers &amp; GitOps Delivery</div>
+
+      <div class="card accent-blue">
+        <div class="card-head">
+          <span class="card-name">HR &amp; Line Supervisors</span>
+          <span class="pill">:30895</span>
+        </div>
+        <div class="card-body">
+          Accesses <strong>Workforce Portal</strong> over LAN NodePort.<br />
+          Reviews daily shift punches, resolves exceptions, and confirms OT (<span class="mono">DRAFT → CONFIRMED → HR_APPROVED</span>).
+        </div>
+      </div>
+
+      <div class="card accent-purple">
+        <div class="card-head">
+          <span class="card-name">Executives (CEO / CFO / OM)</span>
+          <span class="pill">:30896</span>
+        </div>
+        <div class="card-body">
+          Accesses <strong>Executive OT Analytics</strong>.<br />
+          Monitors <span class="mono">1.5x / 3.0x</span> financial cost, department rankings, <span class="mono">26–25</span> cycle trends, and exports <span class="mono">.xlsx / .csv</span>.
+        </div>
+      </div>
+
+      <div class="flow-arrow">▼ GitOps &amp; Offline Image Pipeline ▼</div>
+
+      <div class="card accent-amber">
+        <div class="card-head">
+          <span class="card-name">Workstation → GitHub → Argo CD</span>
+          <span class="pill amber">Runtime-Only</span>
+        </div>
+        <div class="card-body">
+          • Manifests pushed to <span class="mono">main</span><br />
+          • Argo CD (<span class="mono">192.0.2.40</span>) reconciles <span class="mono">workforce-apps</span><br />
+          • Offline tarballs imported via <span class="mono">ctr -n k8s.io</span> (<span class="mono">imagePullPolicy: Never</span>)
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 2: K3s Cluster -->
+    <div class="col">
+      <div class="col-title">2. K3s Worker Node (192.0.2.41) — Namespace: workforce-apps</div>
+
+      <div class="k3s-inner">
+        <div class="card accent-blue">
+          <div class="card-head">
+            <span class="card-name">workforce-portal</span>
+            <span class="pill green">2 Replicas</span>
+          </div>
+          <div class="card-body">
+            Container Port: <span class="mono">8795/TCP</span><br />
+            • Canonical shift matcher (Day/Night)<br />
+            • 15m punch dedup &amp; 30m floor rounding<br />
+            • SHA-256 chained revision audit log<br />
+            • <span class="mono">initContainer: verify-user-store</span>
+          </div>
+        </div>
+
+        <div class="card accent-purple">
+          <div class="card-head">
+            <span class="card-name">exec-ot-analytics</span>
+            <span class="pill green">2 Replicas</span>
+          </div>
+          <div class="card-body">
+            Container Port: <span class="mono">8796/TCP</span><br />
+            • Financial OT cost (<span class="mono">1.5x</span> / <span class="mono">3.0x</span>)<br />
+            • <span class="mono">26–25</span> Asia/Bangkok cycle engine<br />
+            • UTF-8 <span class="mono">filename*</span> Excel/CSV export<br />
+            • Role-gated session auth (<span class="mono">exec_sid</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-title">Pod Security &amp; Runtime Hardening (Enforced on All Containers)</div>
+        <ul class="list">
+          <li><strong>Non-Root &amp; Seccomp:</strong> <span class="mono">runAsNonRoot: true</span>, <span class="mono">UID/GID 10001</span>, <span class="mono">seccompProfile: RuntimeDefault</span></li>
+          <li><strong>Immutable RootFS:</strong> <span class="mono">readOnlyRootFilesystem: true</span>, <span class="mono">capabilities: drop: [ALL]</span>, <span class="mono">allowPrivilegeEscalation: false</span></li>
+          <li><strong>Probes &amp; Resources:</strong> <span class="mono">startup / readiness / liveness</span> on <span class="mono">/health</span>; <span class="mono">256Mi–512Mi</span> RAM, <span class="mono">50m–500m</span> CPU</li>
+          <li><strong>API Isolation:</strong> <span class="mono">automountServiceAccountToken: false</span></li>
+        </ul>
+      </div>
+
+      <div class="k3s-inner">
+        <div class="sub-box">
+          <div class="sub-title">Persistent Storage (PVCs)</div>
+          <ul class="list">
+            <li><span class="mono">portal-users-state</span> → <span class="mono">/app/state</span></li>
+            <li><span class="mono">ot-wage-data</span> → <span class="mono">/app/data</span></li>
+          </ul>
+        </div>
+        <div class="sub-box">
+          <div class="sub-title">Config &amp; Ephemeral Mounts</div>
+          <ul class="list">
+            <li><span class="mono">Secret: runtime-config</span> → <span class="mono">/app/config.py</span></li>
+            <li><span class="mono">emptyDir</span> → <span class="mono">/tmp</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 3: Data & Engine Rules -->
+    <div class="col">
+      <div class="col-title">3. Database &amp; Domain Engine</div>
+
+      <div class="card accent-green">
+        <div class="card-head">
+          <span class="card-name">Demo MSSQL Server</span>
+          <span class="pill">192.0.2.16:1433</span>
+        </div>
+        <div class="card-body">
+          • Database: <span class="mono">demo_hr_db</span><br />
+          • Container uses <span class="mono">msodbcsql18</span> + <span class="mono">Driver 17</span> alias in <span class="mono">/etc/odbcinst.ini</span><br />
+          • Parameterized read-only queries &amp; guarded <span class="mono">MERGE</span> projection
+        </div>
+      </div>
+
+      <div class="card accent-blue">
+        <div class="card-head">
+          <span class="card-name">Canonical OT &amp; Cycle Rules</span>
+          <span class="pill green">Pytest Verified</span>
+        </div>
+        <div class="card-body">
+          • <strong>Dedup:</strong> 15-minute hardware bounce window<br />
+          • <strong>Rounding:</strong> 30-minute floor, max 12.0h/day<br />
+          • <strong>Multipliers:</strong> 1.5x regular / 3.0x holiday<br />
+          • <strong>Cycle 26–25:</strong> Explicit local calendar math (no UTC <span class="mono">toISOString()</span> drift)
+        </div>
+      </div>
+
+      <div class="card accent-amber">
+        <div class="card-head">
+          <span class="card-name">Audit &amp; Compliance</span>
+          <span class="pill">SHA-256</span>
+        </div>
+        <div class="card-body">
+          Every approval revision links <span class="mono">prev_hash</span> to its immutable payload digest, decoupling supervisor confirmation from HR payroll payout.
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

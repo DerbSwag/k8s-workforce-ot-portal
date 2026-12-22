@@ -1,0 +1,23 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.db
+*.sqlite
+
+# Python & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local runtime state & exports
+data/
+state/
+exports/
+*.xlsx
+*.tar
+*.log

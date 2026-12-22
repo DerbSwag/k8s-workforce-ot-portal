@@ -1,0 +1,147 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workforce-portal
+  namespace: workforce-apps
+  labels:
+    app: workforce-portal
+spec:
+  replicas: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: workforce-portal
+  template:
+    metadata:
+      labels:
+        app: workforce-portal
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: k8s-worker-01
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+      - name: verify-user-store
+        image: docker.io/library/workforce-portal:1.0.0-demo
+        imagePullPolicy: Never
+        command: ["python", "-B", "-c"]
+        args:
+        - import json, pathlib; p = pathlib.Path('/app/state'); assert (p / '.seed-complete.json').is_file(); assert isinstance(json.loads((p / 'users.json').read_bytes()).get('users'), dict)
+        securityContext: &hardened
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        volumeMounts:
+        - name: users
+          mountPath: /app/state
+        - name: ot-data
+          mountPath: /app/data
+          readOnly: true
+      containers:
+      - name: workforce-portal
+        image: docker.io/library/workforce-portal:1.0.0-demo
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8795
+          name: http
+        env:
+        - name: PORTAL_WEB_PORT
+          value: "8795"
+        - name: PORTAL_WEB_BIND
+          value: "0.0.0.0"
+        - name: PORTAL_USERS_FILE
+          value: "/app/state/users.json"
+        - name: DEMO_DB_SERVER
+          valueFrom:
+            secretKeyRef:
+              name: demo-db-credentials
+              key: DB_SERVER
+        - name: DEMO_DB_NAME
+          valueFrom:
+            secretKeyRef:
+              name: demo-db-credentials
+              key: DB_NAME
+        securityContext: *hardened
+        resources:
+          requests:
+            memory: 256Mi
+            cpu: 50m
+          limits:
+            memory: 512Mi
+            cpu: 500m
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8795
+          periodSeconds: 20
+          timeoutSeconds: 3
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8795
+          periodSeconds: 5
+          timeoutSeconds: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8795
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 24
+        volumeMounts:
+        - name: users
+          mountPath: /app/state
+        - name: ot-data
+          mountPath: /app/data
+        - name: config
+          mountPath: /app/config.py
+          subPath: config.py
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: users
+        persistentVolumeClaim:
+          claimName: portal-users-state
+      - name: ot-data
+        persistentVolumeClaim:
+          claimName: ot-wage-data
+      - name: config
+        secret:
+          secretName: portal-runtime-config
+          defaultMode: 288
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: workforce-portal-svc
+  namespace: workforce-apps
+spec:
+  type: NodePort
+  selector:
+    app: workforce-portal
+  sessionAffinity: ClientIP
+  ports:
+  - name: http
+    port: 8795
+    targetPort: 8795
+    nodePort: 30895
